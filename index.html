@@ -945,7 +945,8 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : 'يرجى قراءة محتو
 
             const payload = {
                 contents: [{ role: "user", parts: parts }],
-                systemInstruction: { parts: [{ text: systemPrompt }] }
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: { responseMimeType: "application/json" }
             };
 
             try {
@@ -976,10 +977,11 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : 'يرجى قراءة محتو
                 renderMindMap(parsedMap);
                 showToast('تم رسم خريطتك الذهنية بنجاح! 🌟');
             } catch (err) {
+                console.error('Midad Error:', err);
                 if (err.message && (err.message.includes('400') || err.message.includes('403') || err.message.includes('500'))) {
-                    showToast('تعذر الاتصال بالخادم، تأكد من إعداد GEMINI_API_KEY في Vercel 🔑');
+                    showToast(`مشكلة في المفتاح أو الخادم: ${err.message} 🔑`);
                 } else {
-                    showToast('تعذر الاتصال بالخادم حالياً، يرجى إعادة المحاولة بعد لحظات 🔄');
+                    showToast(`تعذر الاتصال: ${err.message || 'خطأ غير معروف'} 🔄`);
                 }
             } finally {
                 loadingEl.classList.add('hidden');
@@ -1004,7 +1006,9 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : 'يرجى قراءة محتو
                     clearTimeout(timer);
 
                     if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
+                        const errJson = await response.json().catch(() => ({}));
+                        const detail = errJson?.error?.message || errJson?.error || '';
+                        throw new Error(`HTTP ${response.status}${detail ? ' - ' + detail : ''}`);
                     }
                     return await response.json();
                 } catch (err) {
