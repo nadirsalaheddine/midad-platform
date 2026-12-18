@@ -150,10 +150,6 @@
             background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
         }
     </style>
-    <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-midad-blush selection:text-midad-chocolate">
 
@@ -313,7 +309,7 @@
 
                     <!-- Dual Image Input Box: Gallery vs Camera -->
                     <div class="rounded-ios-lg p-5 bg-white/70 dark:bg-midad-darkBg/60 border-2 border-dashed border-midad-sea/35 dark:border-midad-sky/30 space-y-4">
-                        <input type="file" id="gallery-image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        <input type="file" id="gallery-image-input" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)">
                         <input type="file" id="camera-image-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
 
                         <div id="upload-placeholder" class="text-center space-y-3 py-1">
@@ -326,7 +322,7 @@
                                 أرفق صورة صفحة الكراس أو الكتاب
                             </p>
                             <p class="text-xs text-midad-chocolate/65 dark:text-stone-400">
-                                اختر صورة جاهزة من المعرض مباشرة دون مغادرة الصفحة، أو التقط صورة جديدة
+                                يمكنك رفع حتى 10 صور متتالية من درسك لتُلخّص كلها في خريطة ذهنية واحدة شاملة
                             </p>
 
                             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -341,15 +337,21 @@
                             </div>
                         </div>
 
-                        <!-- Image Preview Container -->
-                        <div id="image-preview-wrapper" class="hidden relative text-center">
-                            <img id="image-preview" src="" alt="معاينة الدرس" class="max-h-64 mx-auto rounded-ios object-contain shadow-md border border-white/80 dark:border-white/10">
-                            <div class="flex items-center justify-center gap-2 mt-3">
+                        <!-- Multi-Image Preview Container (Up to 10 images) -->
+                        <div id="image-preview-wrapper" class="hidden space-y-3.5">
+                            <div id="images-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+                            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                                 <span id="image-size-badge" class="px-3 py-1 rounded-full bg-midad-olive/15 text-midad-olive dark:text-emerald-300 text-[11px] font-bold">
-                                    ✓ صورة جاهزة للتحليل
+                                    ✓ 0 / 10 صور جاهزة للتحليل
                                 </span>
+                                <button type="button" id="add-more-gallery-btn" onclick="document.getElementById('gallery-image-input').click()" class="px-3 py-1 rounded-full bg-midad-sea/15 text-midad-sea dark:text-midad-sky text-[11px] font-extrabold hover:bg-midad-sea/25 transition-colors">
+                                    + إضافة صور أخرى
+                                </button>
+                                <button type="button" id="add-more-camera-btn" onclick="document.getElementById('camera-image-input').click()" class="px-3 py-1 rounded-full bg-midad-olive/15 text-midad-olive dark:text-emerald-300 text-[11px] font-extrabold hover:bg-midad-olive/25 transition-colors">
+                                    📸 التقاط صفحة أخرى
+                                </button>
                                 <button type="button" onclick="removeUploadedImage()" class="px-3.5 py-1 rounded-full bg-rose-500 text-white text-xs font-bold shadow-sm hover:bg-rose-600 transition-colors">
-                                    حذف الصورة ✕
+                                    حذف الكل ✕
                                 </button>
                             </div>
                         </div>
@@ -625,8 +627,8 @@
 
         // App State
         let currentPalette = 'nature';
-        let uploadedImageBase64 = null;
-        let uploadedImageMime = 'image/jpeg';
+        let uploadedImages = []; // Array of { base64, mimeType, dataUrl }
+        const MAX_IMAGES = 10;
         let currentGeneratedMap = null;
         let studentProfile = JSON.parse(localStorage.getItem('midad_student_profile')) || {
             name: 'طالب مِداد',
@@ -687,16 +689,23 @@
             try {
                 const savedText = localStorage.getItem('midad_draft_text');
                 const savedInst = localStorage.getItem('midad_draft_instruction');
-                const savedImgData = localStorage.getItem('midad_draft_image');
+                const savedImagesJson = localStorage.getItem('midad_draft_images');
 
                 if (savedText) document.getElementById('lesson-text-input').value = savedText;
                 if (savedInst) document.getElementById('custom-instruction-input').value = savedInst;
-                if (savedImgData && savedImgData.startsWith('data:image/')) {
-                    uploadedImageBase64 = savedImgData.split(',')[1];
-                    uploadedImageMime = 'image/jpeg';
-                    document.getElementById('image-preview').src = savedImgData;
-                    document.getElementById('upload-placeholder').classList.add('hidden');
-                    document.getElementById('image-preview-wrapper').classList.remove('hidden');
+                if (savedImagesJson) {
+                    const parsedImgs = JSON.parse(savedImagesJson);
+                    if (Array.isArray(parsedImgs)) {
+                        uploadedImages = parsedImgs
+                            .filter(url => typeof url === 'string' && url.startsWith('data:image/'))
+                            .slice(0, MAX_IMAGES)
+                            .map(url => ({
+                                base64: url.split(',')[1],
+                                mimeType: 'image/jpeg',
+                                dataUrl: url
+                            }));
+                        renderImagesPreview();
+                    }
                 }
             } catch (e) {
                 // Ignore storage errors
@@ -800,7 +809,7 @@
                     const img = new Image();
                     img.onerror = () => reject(new Error('صيغة الصورة غير مدعومة'));
                     img.onload = function() {
-                        const MAX_WIDTH = 800;
+                        const MAX_WIDTH = 720;
                         let targetW = img.width;
                         let targetH = img.height;
 
@@ -817,7 +826,7 @@
                         ctx.fillRect(0, 0, targetW, targetH);
                         ctx.drawImage(img, 0, 0, targetW, targetH);
 
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
                         resolve(compressedDataUrl);
                     };
                     img.src = e.target.result;
@@ -826,40 +835,107 @@
             });
         }
 
-        async function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
+        function persistDraftImages() {
             try {
-                showToast('جاري تجهيز وضغط الصورة بجودة عالية... 📸');
-                const compressedDataUrl = await compressImageFile(file);
-                uploadedImageBase64 = compressedDataUrl.split(',')[1];
-                uploadedImageMime = 'image/jpeg';
+                localStorage.setItem('midad_draft_images', JSON.stringify(uploadedImages.map(img => img.dataUrl)));
+            } catch (storageErr) {
+                // Ignore if total draft exceeds localStorage quota
+            }
+        }
 
-                document.getElementById('image-preview').src = compressedDataUrl;
-                document.getElementById('upload-placeholder').classList.add('hidden');
-                document.getElementById('image-preview-wrapper').classList.remove('hidden');
+        function renderImagesPreview() {
+            const grid = document.getElementById('images-preview-grid');
+            const placeholder = document.getElementById('upload-placeholder');
+            const wrapper = document.getElementById('image-preview-wrapper');
+            const badge = document.getElementById('image-size-badge');
+            const addGalleryBtn = document.getElementById('add-more-gallery-btn');
+            const addCameraBtn = document.getElementById('add-more-camera-btn');
 
+            if (uploadedImages.length === 0) {
+                placeholder.classList.remove('hidden');
+                wrapper.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            placeholder.classList.add('hidden');
+            wrapper.classList.remove('hidden');
+            badge.textContent = `✓ ${uploadedImages.length} / ${MAX_IMAGES} صور جاهزة للتحليل`;
+
+            const atLimit = uploadedImages.length >= MAX_IMAGES;
+            addGalleryBtn.classList.toggle('hidden', atLimit);
+            addCameraBtn.classList.toggle('hidden', atLimit);
+
+            grid.innerHTML = uploadedImages.map((img, i) => `
+                <div class="relative rounded-2xl overflow-hidden border border-white/80 dark:border-white/10 shadow-sm aspect-[3/4] bg-white dark:bg-midad-darkBg">
+                    <img src="${img.dataUrl}" alt="صفحة ${i + 1}" class="w-full h-full object-cover">
+                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">${i + 1}</span>
+                    <button type="button" onclick="removeSingleImage(${i})" aria-label="حذف الصورة" class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow-md hover:bg-rose-600 transition-colors">✕</button>
+                </div>
+            `).join('');
+        }
+
+        async function handleImageUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            const remaining = MAX_IMAGES - uploadedImages.length;
+            if (remaining <= 0) {
+                showToast(`وصلت للحد الأقصى (${MAX_IMAGES} صور لكل خريطة ذهنية) 🖼️`);
+                event.target.value = '';
+                return;
+            }
+
+            const skipped = files.length > remaining ? files.length - remaining : 0;
+            const filesToProcess = files.slice(0, remaining);
+
+            showToast(`جاري تجهيز وضغط ${filesToProcess.length} صور... 📸`);
+
+            let addedCount = 0;
+            for (const file of filesToProcess) {
                 try {
-                    localStorage.setItem('midad_draft_image', compressedDataUrl);
-                } catch (storageErr) {
-                    // Ignore if image exceeds localStorage limit
+                    const compressedDataUrl = await compressImageFile(file);
+                    uploadedImages.push({
+                        base64: compressedDataUrl.split(',')[1],
+                        mimeType: 'image/jpeg',
+                        dataUrl: compressedDataUrl
+                    });
+                    addedCount++;
+                } catch (err) {
+                    showToast('تعذر تحميل إحدى الصور، يرجى اختيار صورة أخرى ⚠️');
                 }
+            }
 
-                showToast('تم إرفاق صورة الدرس بنجاح ✨');
-            } catch (err) {
-                showToast('تعذر تحميل الصورة، يرجى اختيار صورة أخرى من المعرض ⚠️');
+            event.target.value = '';
+            renderImagesPreview();
+            persistDraftImages();
+
+            if (addedCount > 0) {
+                if (skipped > 0) {
+                    showToast(`تمت إضافة ${addedCount} صور (الحد الأقصى ${MAX_IMAGES} صور، تم تجاهل ${skipped}) ✨`);
+                } else {
+                    showToast(`تم إرفاق ${uploadedImages.length} / ${MAX_IMAGES} صور بنجاح ✨`);
+                }
+            }
+        }
+
+        function removeSingleImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImagesPreview();
+            if (uploadedImages.length === 0) {
+                localStorage.removeItem('midad_draft_images');
+            } else {
+                persistDraftImages();
             }
         }
 
         function removeUploadedImage() {
-            uploadedImageBase64 = null;
-            uploadedImageMime = 'image/jpeg';
+            uploadedImages = [];
             document.getElementById('gallery-image-input').value = '';
             document.getElementById('camera-image-input').value = '';
-            document.getElementById('upload-placeholder').classList.remove('hidden');
-            document.getElementById('image-preview-wrapper').classList.add('hidden');
+            localStorage.removeItem('midad_draft_images');
             localStorage.removeItem('midad_draft_image');
+            renderImagesPreview();
         }
 
         function setInstruction(text) {
@@ -899,7 +975,7 @@
             const lessonText = document.getElementById('lesson-text-input').value.trim();
             const customInstruction = document.getElementById('custom-instruction-input').value.trim();
 
-            if (!lessonText && !uploadedImageBase64) {
+            if (!lessonText && uploadedImages.length === 0) {
                 showToast('من فضلك ارفع صورة الدرس من المعرض أو اكتب نصاً أولاً 🖼️✍️');
                 return;
             }
@@ -937,17 +1013,17 @@
 
             const userPrompt = `لخّص هذا الدرس في شكل خريطة ذهنية منظمة وجميلة بنفس لغة الدرس بصيغة JSON فقط.
 ${customInstruction ? `تعليمات الطالب الخاصة: ${customInstruction}` : ''}
-${lessonText ? `نص الدرس:\n${lessonText}` : 'يرجى قراءة محتوى الدرس من الصورة المرفقة بدقة واستخراج الخريطة الذهنية منه.'}`;
+${lessonText ? `نص الدرس:\n${lessonText}` : `يرجى قراءة جميع صفحات الدرس من الصور المرفقة (${uploadedImages.length} صور) بالترتيب ودمجها كلها في خريطة ذهنية واحدة شاملة.`}`;
 
             const parts = [{ text: userPrompt }];
-            if (uploadedImageBase64) {
+            uploadedImages.slice(0, MAX_IMAGES).forEach(img => {
                 parts.push({
                     inlineData: {
-                        mimeType: uploadedImageMime,
-                        data: uploadedImageBase64
+                        mimeType: img.mimeType,
+                        data: img.base64
                     }
                 });
-            }
+            });
 
             const payload = {
                 contents: [{ role: "user", parts: parts }],
