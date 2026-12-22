@@ -1,0 +1,27 @@
+{
+  "name": "مِـداد | منصة الخرائط الذهنية والتعلم الذكي",
+  "short_name": "مِـداد",
+  "description": "منصة تعليمية ذكية لتحويل الدروس إلى خرائط ذهنية وبطاقات حفظ واختبارات تقييم ذاتي.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#FAFAFA",
+  "theme_color": "#1E6091",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
