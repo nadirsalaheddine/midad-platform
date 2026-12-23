@@ -190,15 +190,6 @@
             overflow: hidden;
         }
     </style>
-    <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
-    <link rel="icon" type="image/png" href="/logo.png">
-<link rel="apple-touch-icon" href="/logo.png">
-<meta property="og:image" content="https://midad-tools-platform.vercel.app/logo.png">
-    <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#1E6091">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-midad-blush selection:text-midad-chocolate">
 
@@ -960,9 +951,20 @@
                 </button>
             </div>
 
-            <!-- Input Row -->
-            <form onsubmit="handleTutorSubmit(event)" class="p-3 border-t border-midad-chocolate/10 dark:border-white/10 flex items-center gap-2 shrink-0 bg-white/60 dark:bg-midad-darkBg/60">
-                <input type="text" id="tutor-input" placeholder="اسأل عن أي نقطة في درسك..." dir="auto" class="flex-1 rounded-full bg-white dark:bg-midad-darkElevated border border-midad-chocolate/15 dark:border-white/10 px-3.5 py-2 text-xs font-semibold text-midad-chocolate dark:text-white focus:outline-none focus:ring-2 focus:ring-midad-sea">
+            <!-- Input Row with Voice Microphone (AR / EN / FR) -->
+            <form onsubmit="handleTutorSubmit(event)" class="p-2.5 border-t border-midad-chocolate/10 dark:border-white/10 flex items-center gap-1.5 shrink-0 bg-white/60 dark:bg-midad-darkBg/60">
+                <select id="tutor-voice-lang" title="لغة الصوت" class="h-9 rounded-full bg-white dark:bg-midad-darkElevated border border-midad-chocolate/15 dark:border-white/10 px-2 text-[10px] font-extrabold text-midad-chocolate dark:text-white focus:outline-none focus:ring-2 focus:ring-midad-sea shrink-0">
+                    <option value="ar-DZ">AR</option>
+                    <option value="fr-FR">FR</option>
+                    <option value="en-US">EN</option>
+                </select>
+                <button type="button" id="tutor-mic-btn" onclick="toggleTutorVoiceInput()" title="التحدث بالمايكروفون (عربي / فرنسي / إنجليزي)" aria-label="التحدث بالمايكروفون" class="w-9 h-9 rounded-full bg-midad-blush/35 dark:bg-white/10 text-midad-chocolate dark:text-stone-100 hover:bg-midad-blush/60 flex items-center justify-center shadow-sm transition-all shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+                    </svg>
+                </button>
+                <input type="text" id="tutor-input" placeholder="اسأل أو تحدّث بالمايك..." dir="auto" class="flex-1 min-w-0 rounded-full bg-white dark:bg-midad-darkElevated border border-midad-chocolate/15 dark:border-white/10 px-3 py-2 text-xs font-semibold text-midad-chocolate dark:text-white focus:outline-none focus:ring-2 focus:ring-midad-sea">
                 <button type="submit" id="tutor-send-btn" class="w-9 h-9 rounded-full bg-gradient-to-l from-midad-sea to-midad-olive text-white flex items-center justify-center shadow-sm hover:opacity-95 shrink-0">
                     <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
@@ -1058,11 +1060,13 @@
                 <div id="auth-stream-wrapper" class="hidden">
                     <label class="block text-xs font-extrabold text-midad-chocolate dark:text-stone-200 mb-1">الشعبة الدراسية (للثانوي)</label>
                     <select id="auth-stream-select" class="w-full rounded-ios bg-midad-cream dark:bg-midad-darkBg border border-midad-chocolate/15 dark:border-white/10 px-3 py-2.5 text-xs font-bold text-midad-chocolate dark:text-white focus:outline-none focus:ring-2 focus:ring-midad-olive">
-                        <option value="common">جذع مشترك / عامة</option>
                         <option value="sci">علوم تجريبية</option>
-                        <option value="math">رياضيات / تقني رياضي</option>
-                        <option value="management">تسيير واقتصاد (+ القانون)</option>
-                        <option value="lit">آداب وفلسفة / لغات أجنبية</option>
+                        <option value="math">رياضيات</option>
+                        <option value="tech_math">تقني رياضي</option>
+                        <option value="management">تسيير واقتصاد</option>
+                        <option value="languages">لغات أجنبية</option>
+                        <option value="philosophy">آداب وفلسفة</option>
+                        <option value="common">جذع مشترك / عامة</option>
                     </select>
                 </div>
 
@@ -1088,14 +1092,11 @@
                 <span class="font-black text-base text-midad-chocolate dark:text-white">منصة مِـداد التعليمية</span>
             </div>
 
-            <div class="inline-flex flex-col items-center gap-1 px-6 py-3 rounded-[24px] bg-gradient-to-l from-midad-blush/30 via-white to-midad-sky/25 dark:from-midad-olive/20 dark:via-midad-darkElevated dark:to-midad-sea/20 border border-midad-chocolate/10 dark:border-white/10 shadow-sm">
-    <span class="text-xs sm:text-sm font-extrabold text-midad-chocolate dark:text-stone-200">
-        صُمّم وابتُكر من طرف: <span class="text-midad-sea dark:text-midad-sky font-black">نذير صلاح الدين أبحري</span> ✨
-    </span>
-    <span dir="ltr" class="text-[10px] sm:text-[11px] font-semibold tracking-wide text-midad-chocolate/65 dark:text-stone-400">
-        Designed &amp; Built by <strong class="text-midad-sea dark:text-midad-sky font-bold">Nadir Salah Eddine Abahri</strong>
-    </span>
-</div>
+            <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-l from-midad-blush/30 via-white to-midad-sky/25 dark:from-midad-olive/20 dark:via-midad-darkElevated dark:to-midad-sea/20 border border-midad-chocolate/10 dark:border-white/10 shadow-sm">
+                <span class="text-xs sm:text-sm font-extrabold text-midad-chocolate dark:text-stone-200">
+                    صُمّم وابتُكر من طرف: <span class="text-midad-sea dark:text-midad-sky font-black">نذير صلاح الدين أبحري</span> ✨
+                </span>
+            </div>
         </div>
     </footer>
 
@@ -1125,26 +1126,68 @@
             { id: 'islamic', name: 'التربية الإسلامية', icon: '🕌' }
         ];
 
-        const SUBJECTS_HIGH_GENERAL = [
+        const SUBJECTS_HIGH_SCI = [
+            { id: 'science', name: 'علوم الطبيعة والحياة', icon: '🌿' },
+            { id: 'physics', name: 'الفيزياء', icon: '⚗️' },
+            { id: 'math', name: 'الرياضيات', icon: '📐' },
+            { id: 'arabic', name: 'اللغة العربية', icon: '📖' },
+            { id: 'french', name: 'اللغة الفرنسية', icon: '🇫🇷' },
+            { id: 'english', name: 'اللغة الإنجليزية', icon: '🇬🇧' },
+            { id: 'hist_geo', name: 'التاريخ والجغرافيا', icon: '🌍' },
+            { id: 'islamic', name: 'الشريعة الإسلامية', icon: '🕌' }
+        ];
+
+        const SUBJECTS_HIGH_TECH_MATH = [
+            { id: 'technology', name: 'التكنولوجيا', icon: '⚙️' },
+            { id: 'physics', name: 'الفيزياء', icon: '⚗️' },
+            { id: 'math', name: 'الرياضيات', icon: '📐' },
+            { id: 'arabic', name: 'اللغة العربية', icon: '📖' },
+            { id: 'french', name: 'اللغة الفرنسية', icon: '🇫🇷' },
+            { id: 'english', name: 'اللغة الإنجليزية', icon: '🇬🇧' },
+            { id: 'hist_geo', name: 'التاريخ والجغرافيا', icon: '🌍' },
+            { id: 'islamic', name: 'الشريعة الإسلامية', icon: '🕌' }
+        ];
+
+        const SUBJECTS_HIGH_MANAGEMENT = [
+            { id: 'accounting', name: 'التسيير المحاسبي والمالي', icon: '📊' },
+            { id: 'economics', name: 'الاقتصاد والمناجمنت', icon: '💼' },
+            { id: 'law', name: 'القانون', icon: '⚖️' },
+            { id: 'arabic', name: 'اللغة العربية', icon: '📖' },
+            { id: 'french', name: 'اللغة الفرنسية', icon: '🇫🇷' },
+            { id: 'english', name: 'اللغة الإنجليزية', icon: '🇬🇧' },
+            { id: 'hist_geo', name: 'التاريخ والجغرافيا', icon: '🌍' },
+            { id: 'math', name: 'الرياضيات', icon: '📐' },
+            { id: 'islamic', name: 'الشريعة الإسلامية', icon: '🕌' }
+        ];
+
+        const SUBJECTS_HIGH_LANGUAGES = [
+            { id: 'arabic', name: 'اللغة العربية', icon: '📖' },
+            { id: 'french', name: 'اللغة الفرنسية', icon: '🇫🇷' },
+            { id: 'english', name: 'اللغة الإنجليزية', icon: '🇬🇧' },
+            { id: 'third_lang', name: 'اللغة الأجنبية (ألمانية / إسبانية / إيطالية)', icon: '🌐' },
+            { id: 'math', name: 'الرياضيات', icon: '📐' },
+            { id: 'hist_geo', name: 'التاريخ والجغرافيا', icon: '🌍' },
+            { id: 'islamic', name: 'الشريعة الإسلامية', icon: '🕌' }
+        ];
+
+        const SUBJECTS_HIGH_PHILOSOPHY = [
+            { id: 'philosophy', name: 'الفلسفة', icon: '🤔' },
             { id: 'arabic', name: 'اللغة العربية', icon: '📖' },
             { id: 'french', name: 'اللغة الفرنسية', icon: '🇫🇷' },
             { id: 'english', name: 'اللغة الإنجليزية', icon: '🇬🇧' },
             { id: 'math', name: 'الرياضيات', icon: '📐' },
-            { id: 'physics', name: 'الفيزياء', icon: '⚗️' },
-            { id: 'science', name: 'العلوم الطبيعية', icon: '🌿' },
-            { id: 'history', name: 'التاريخ', icon: '🏛️' },
-            { id: 'geography', name: 'الجغرافيا', icon: '🌍' },
-            { id: 'islamic', name: 'التربية الإسلامية', icon: '🕌' }
+            { id: 'hist_geo', name: 'التاريخ والجغرافيا', icon: '🌍' },
+            { id: 'islamic', name: 'الشريعة الإسلامية', icon: '🕌' }
         ];
-
-        const SUBJECT_LAW = { id: 'law', name: 'القانون', icon: '⚖️' };
 
         const STREAM_LABELS = {
             common: 'جذع مشترك / عامة',
             sci: 'علوم تجريبية',
-            math: 'رياضيات / تقني رياضي',
+            math: 'رياضيات',
+            tech_math: 'تقني رياضي',
             management: 'تسيير واقتصاد',
-            lit: 'آداب وفلسفة / لغات'
+            languages: 'لغات أجنبية',
+            philosophy: 'آداب وفلسفة'
         };
 
         // App State
@@ -1172,6 +1215,9 @@
         let quizQuestions = [];
         let quizUserAnswers = [];
         let quizIndex = 0;
+        let isQuizLocked = false; // Anti-cheat lock while quiz runner is active
+        let tutorRecognition = null;
+        let isTutorListening = false;
 
         // Library Navigation State
         let libSelectedSemester = null;
@@ -1218,10 +1264,17 @@
             if (profile.level === 'middle') {
                 return SUBJECTS_MIDDLE;
             }
-            if (profile.stream === 'management') {
-                return [...SUBJECTS_HIGH_GENERAL, SUBJECT_LAW];
+            switch (profile.stream) {
+                case 'management': return SUBJECTS_HIGH_MANAGEMENT;
+                case 'tech_math': return SUBJECTS_HIGH_TECH_MATH;
+                case 'languages': return SUBJECTS_HIGH_LANGUAGES;
+                case 'philosophy': return SUBJECTS_HIGH_PHILOSOPHY;
+                case 'lit': return SUBJECTS_HIGH_PHILOSOPHY;
+                case 'math': return SUBJECTS_HIGH_SCI;
+                case 'sci':
+                default:
+                    return SUBJECTS_HIGH_SCI;
             }
-            return SUBJECTS_HIGH_GENERAL;
         }
 
         function getProfileSummaryText(profile = studentProfile) {
@@ -1320,7 +1373,29 @@
             showToast(isDark ? 'تم تفعيل الوضع الليلي المريح 🌙' : 'تم تفعيل الوضع النهاري المشرق ☀️');
         }
 
+        function showAntiCheatWarning(customMsg) {
+            showToast(customMsg || '⚠️ تحذير: لا يمكنك الغش أو مغادرة الاختبار قبل تسليمه! أكمل اختبارك أولاً.');
+        }
+
+        function setQuizLock(locked) {
+            isQuizLocked = Boolean(locked);
+            const fab = document.getElementById('ai-tutor-fab');
+            if (fab) {
+                fab.classList.toggle('opacity-60', isQuizLocked);
+            }
+            if (isQuizLocked) {
+                tutorOpen = false;
+                const panel = document.getElementById('ai-tutor-panel');
+                if (panel) panel.classList.add('hidden');
+                stopTutorVoiceInput();
+            }
+        }
+
         function switchTab(tabName) {
+            if (isQuizLocked && tabName !== 'create') {
+                showAntiCheatWarning('⚠️ تحذير: لا يمكنك مغادرة الاختبار أو فتح المكتبة أثناء «اختبر نفسك»! أكمل اختبارك أولاً.');
+                return;
+            }
             const tabCreate = document.getElementById('tab-create');
             const tabJournal = document.getElementById('tab-journal');
             const navCreate = document.getElementById('nav-create');
@@ -1776,6 +1851,10 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : `يرجى قراءة جميع
         }
 
         function exitActiveSession() {
+            if (isQuizLocked) {
+                showAntiCheatWarning('⚠️ تحذير: لا يمكنك الخروج أو إنشاء درس جديد قبل تسليم الاختبار!');
+                return;
+            }
             activeLesson = null;
             tutorOpen = false;
             document.getElementById('ai-tutor-panel').classList.add('hidden');
@@ -1786,6 +1865,10 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : `يرجى قراءة جميع
         }
 
         function switchStudyMode(mode) {
+            if (isQuizLocked && mode !== 'quiz') {
+                showAntiCheatWarning('⚠️ تحذير: ممنوع الغش! لا يمكنك العودة إلى الخريطة أو بطاقات الحفظ حتى تُسلّم اختبارك.');
+                return;
+            }
             activeStudyMode = mode;
             const mapPanel = document.getElementById('mode-map-panel');
             const fcPanel = document.getElementById('mode-flashcards-panel');
@@ -1913,6 +1996,10 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : `يرجى قراءة جميع
         }
 
         function toggleTutorPanel() {
+            if (isQuizLocked) {
+                showAntiCheatWarning('⚠️ تحذير: لا يمكنك الغش! معلم مِداد محظور أثناء الاختبار — أكمل اختبارك أولاً.');
+                return;
+            }
             tutorOpen = !tutorOpen;
             const panel = document.getElementById('ai-tutor-panel');
             panel.classList.toggle('hidden', !tutorOpen);
@@ -1952,8 +2039,83 @@ ${lessonText ? `نص الدرس:\n${lessonText}` : `يرجى قراءة جميع
             handleTutorSubmit(new Event('submit'));
         }
 
+        function stopTutorVoiceInput() {
+            if (tutorRecognition && isTutorListening) {
+                try { tutorRecognition.stop(); } catch (e) {}
+            }
+            isTutorListening = false;
+            const micBtn = document.getElementById('tutor-mic-btn');
+            if (micBtn) {
+                micBtn.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
+                micBtn.classList.add('bg-midad-blush/35', 'dark:bg-white/10', 'text-midad-chocolate', 'dark:text-stone-100');
+            }
+        }
+
+        function toggleTutorVoiceInput() {
+            if (isQuizLocked) {
+                showAntiCheatWarning('⚠️ تحذير: لا يمكنك الغش! معلم مِداد محظور أثناء الاختبار.');
+                return;
+            }
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('متصفحك لا يدعم الإدخال الصوتي — جرّب Chrome أو Edge 🎤');
+                return;
+            }
+
+            if (isTutorListening) {
+                stopTutorVoiceInput();
+                return;
+            }
+
+            const lang = document.getElementById('tutor-voice-lang')?.value || 'ar-DZ';
+            const input = document.getElementById('tutor-input');
+            const micBtn = document.getElementById('tutor-mic-btn');
+
+            try {
+                tutorRecognition = new SpeechRecognition();
+                tutorRecognition.lang = lang;
+                tutorRecognition.interimResults = true;
+                tutorRecognition.continuous = false;
+
+                const baseText = input.value.trim();
+
+                tutorRecognition.onstart = () => {
+                    isTutorListening = true;
+                    micBtn.classList.remove('bg-midad-blush/35', 'dark:bg-white/10', 'text-midad-chocolate', 'dark:text-stone-100');
+                    micBtn.classList.add('bg-rose-500', 'text-white', 'animate-pulse');
+                    showToast('جاري الاستماع... تحدّث الآن 🎤');
+                };
+
+                tutorRecognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = 0; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    input.value = baseText ? `${baseText} ${transcript}` : transcript;
+                };
+
+                tutorRecognition.onerror = () => {
+                    stopTutorVoiceInput();
+                    showToast('تعذّر التقاط الصوت، تأكد من السماح للمايكروفون 🎤');
+                };
+
+                tutorRecognition.onend = () => {
+                    stopTutorVoiceInput();
+                };
+
+                tutorRecognition.start();
+            } catch (err) {
+                stopTutorVoiceInput();
+                showToast('تعذّر تشغيل المايكروفون حالياً 🎤');
+            }
+        }
+
         async function handleTutorSubmit(e) {
             if (e && e.preventDefault) e.preventDefault();
+            if (isQuizLocked) {
+                showAntiCheatWarning('⚠️ تحذير: لا يمكنك الغش! معلم مِداد محظور أثناء الاختبار — أكمل اختبارك أولاً.');
+                return;
+            }
             if (!activeLesson || tutorBusy) return;
 
             const input = document.getElementById('tutor-input');
@@ -2012,6 +2174,10 @@ ${contextStr}
 
         // ==================== FEATURE 02: SMART FLASHCARDS ====================
         function openFlashcardsMode() {
+            if (isQuizLocked) {
+                showAntiCheatWarning('⚠️ تحذير: ممنوع الغش! لا يمكنك فتح بطاقات الحفظ أثناء الاختبار.');
+                return;
+            }
             if (!activeLesson) return;
             switchStudyMode('flashcards');
             if (activeLesson.flashcards && activeLesson.flashcards.length > 0) {
@@ -2252,6 +2418,7 @@ ${contextStr}
         }
 
         function resetQuizToConfig() {
+            setQuizLock(false);
             quizQuestions = [];
             quizUserAnswers = [];
             quizIndex = 0;
@@ -2342,8 +2509,10 @@ ${notes ? `- ملاحظات إضافية من الطالب: ${notes}` : ''}
 
                 quizUserAnswers = new Array(quizQuestions.length).fill('');
                 quizIndex = 0;
+                setQuizLock(true);
                 document.getElementById('quiz-runner-view').classList.remove('hidden');
                 renderCurrentQuizQuestion();
+                showToast('🔒 بدأ الاختبار! تم قفل الخريطة والبطاقات ومعلم مِداد حتى تسليم الاختبار.');
             } catch (err) {
                 showToast(`تعذر إعداد الاختبار: ${err.message || 'خطأ اتصال'} 🔄`);
                 document.getElementById('quiz-config-view').classList.remove('hidden');
@@ -2500,6 +2669,7 @@ ${notes ? `- ملاحظات إضافية من الطالب: ${notes}` : ''}
         }
 
         function renderQuizResult(res) {
+            setQuizLock(false);
             document.getElementById('quiz-final-score').textContent = res.finalScore;
             document.getElementById('quiz-count-correct').textContent = res.correctCount;
             document.getElementById('quiz-count-partial').textContent = res.partialCount;
@@ -2556,6 +2726,10 @@ ${notes ? `- ملاحظات إضافية من الطالب: ${notes}` : ''}
 
         // ==================== FEATURE 04: MY STUDY LIBRARY ====================
         function openSaveToLibraryModal() {
+            if (isQuizLocked) {
+                showAntiCheatWarning('⚠️ تحذير: أكمل اختبارك وسلمه قبل حفظ الدرس أو مغادرة الاختبار!');
+                return;
+            }
             if (!activeLesson) return;
 
             // Populate subjects strictly based on student's current educational level & stream
@@ -2821,13 +2995,6 @@ ${notes ? `- ملاحظات إضافية من الطالب: ${notes}` : ''}
                 box.classList.remove('flex');
             }, 3800);
         }
-    </script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
-  }
     </script>
 </body>
 </html>
